@@ -3,58 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>YT Cutter - MP4 & MP3</title>
-    <script src="https://tailwindcss.com"></script>
+    <title>YT Cutter Studio - MP4 & MP3</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .card { background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 24px; width: 100%; max-width: 440px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4); }
+        .header { text-align: center; margin-bottom: 20px; }
+        .badge { display: inline-block; background: rgba(244, 63, 94, 0.15); color: #fb7185; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 8px; letter-spacing: 0.5px; }
+        h1 { font-size: 22px; font-weight: 800; background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .sub { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+        .preview-box { display: none; margin-bottom: 16px; border-radius: 12px; overflow: hidden; border: 1px solid #334155; aspect-ratio: 16/9; background: #000; }
+        .preview-box iframe { width: 100%; height: 100%; border: none; }
+        .group { margin-bottom: 16px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+        input, select { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 12px 14px; border-radius: 12px; font-size: 14px; transition: 0.2s; outline: none; }
+        input:focus, select:focus { border-color: #f43f5e; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .btn { width: 100%; background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; box-shadow: 0 8px 20px rgba(244, 63, 94, 0.3); margin-top: 6px; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .status { display: none; text-align: center; margin-top: 14px; font-size: 13px; color: #38bdf8; background: rgba(56, 189, 248, 0.1); padding: 10px; border-radius: 10px; }
+    </style>
 </head>
-<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
-    <div class="bg-slate-800 p-6 rounded-xl shadow-lg max-w-md w-full border border-slate-700">
-        <h1 class="text-2xl font-bold text-center mb-1 text-rose-500">YT MP4 & MP3 Cutter</h1>
-        <p class="text-slate-400 text-xs text-center mb-6">Potong & unduh sesuai resolusi atau bitrate</p>
+<body>
+    <div class="card">
+        <div class="header">
+            <span class="badge">YT STUDIO CUTTER</span>
+            <h1>Potong Video & Audio</h1>
+            <p class="sub">Unduh potongan MP4 & MP3 tanpa batas</p>
+        </div>
 
-        <form action="/cut" method="POST" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium mb-1">Link Video YouTube</label>
-                <input type="url" name="url" required placeholder="https://youtube.com..." class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
+        <div id="previewBox" class="preview-box">
+            <iframe id="ytFrame" allowfullscreen></iframe>
+        </div>
+
+        <form id="cutForm" action="/cut" method="POST">
+            <div class="group">
+                <label>Link Video YouTube</label>
+                <input type="url" id="urlInput" name="url" required placeholder="Tempel link YouTube di sini..." oninput="loadPreview()">
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid-2 group">
                 <div>
-                    <label class="block text-sm font-medium mb-1">Mulai (JJ:MM:DD)</label>
-                    <input type="text" name="start" required value="00:00:00" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
+                    <label>Mulai (JJ:MM:DD)</label>
+                    <input type="text" name="start" required value="00:00:00" placeholder="00:00:00">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium mb-1">Selesai (JJ:MM:DD)</label>
-                    <input type="text" name="end" required value="00:00:15" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
+                    <label>Selesai (JJ:MM:DD)</label>
+                    <input type="text" name="end" required value="00:00:15" placeholder="00:00:15">
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid-2 group">
                 <div>
-                    <label class="block text-sm font-medium mb-1">Format</label>
-                    <select id="fmt" name="format" onchange="setOpt()" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
+                    <label>Format File</label>
+                    <select id="fmt" name="format" onchange="setOpt()">
                         <option value="mp4">Video (MP4)</option>
                         <option value="mp3">Audio (MP3)</option>
                     </select>
                 </div>
                 <div>
-                    <label id="qLabel" class="block text-sm font-medium mb-1">Resolusi</label>
-                    <select id="qSel" name="quality" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm"></select>
+                    <label id="qLabel">Resolusi Video</label>
+                    <select id="qSel" name="quality"></select>
                 </div>
             </div>
 
-            <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 font-semibold py-3 rounded-lg text-sm">Potong & Unduh</button>
+            <button type="submit" id="submitBtn" class="btn">Potong & Unduh Sekarang</button>
+            <div id="statusBox" class="status">Sedang memproses pemotongan... File akan otomatis terunduh ke HP Anda.</div>
         </form>
     </div>
 
     <script>
-        const mp4 = [['1080','1080p'],['720','720p'],['480','480p'],['360','360p'],['240','240p'],['144','144p']];
-        const mp3 = [['320','320 Kbps'],['256','256 Kbps'],['192','192 Kbps'],['128','128 Kbps'],['64','64 Kbps']];
+        const mp4 = [['1080','1080p (Full HD)'],['720','720p (HD)'],['480','480p (SD)'],['360','360p'],['240','240p'],['144','144p']];
+        const mp3 = [['320','320 Kbps (Jernih)'],['256','256 Kbps'],['192','192 Kbps (Standar)'],['128','128 Kbps'],['64','64 Kbps (Hemat)']];
+
         function setOpt() {
             const f = document.getElementById('fmt').value;
             const s = document.getElementById('qSel');
-            document.getElementById('qLabel').textContent = f === 'mp4' ? 'Resolusi' : 'Bitrate';
+            document.getElementById('qLabel').textContent = f === 'mp4' ? 'Resolusi Video' : 'Kualitas Audio';
             s.innerHTML = (f === 'mp4' ? mp4 : mp3).map(o => `<option value="${o[0]}" ${o[0]==='720'||o[0]==='192'?'selected':''}>${o[1]}</option>`).join('');
         }
+
+        function loadPreview() {
+            const url = document.getElementById('urlInput').value;
+            const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([a-zA-Z0-9_-]{11})/);
+            const box = document.getElementById('previewBox');
+            if (match && match[1]) {
+                document.getElementById('ytFrame').src = `https://youtube.com{match[1]}`;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        document.getElementById('cutForm').onsubmit = function() {
+            const btn = document.getElementById('submitBtn');
+            const status = document.getElementById('statusBox');
+            btn.textContent = 'Memproses...';
+            status.style.display = 'block';
+            setTimeout(() => { btn.textContent = 'Potong & Unduh Sekarang'; status.style.display = 'none'; }, 12000);
+        };
+
         setOpt();
     </script>
 </body>
