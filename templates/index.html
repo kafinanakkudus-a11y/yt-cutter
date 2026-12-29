@@ -9,41 +9,53 @@
 <body class="bg-slate-900 text-white min-h-screen flex items-center justify-center p-4">
     <div class="bg-slate-800 p-6 rounded-xl shadow-lg max-w-md w-full border border-slate-700">
         <h1 class="text-2xl font-bold text-center mb-1 text-rose-500">YT MP4 & MP3 Cutter</h1>
-        <p class="text-slate-400 text-xs text-center mb-6">Potong dan unduh bagian video atau audio YouTube</p>
+        <p class="text-slate-400 text-xs text-center mb-6">Potong & unduh sesuai resolusi atau bitrate</p>
 
         <form action="/cut" method="POST" class="space-y-4">
             <div>
                 <label class="block text-sm font-medium mb-1">Link Video YouTube</label>
-                <input type="url" name="url" required placeholder="https://youtube.com..." 
-                    class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm focus:outline-none focus:border-rose-500">
+                <input type="url" name="url" required placeholder="https://youtube.com..." class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-sm font-medium mb-1">Mulai (JJ:MM:DD)</label>
-                    <input type="text" name="start" required placeholder="00:00:10" value="00:00:00"
-                        class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm focus:outline-none focus:border-rose-500">
+                    <input type="text" name="start" required value="00:00:00" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
                 </div>
                 <div>
                     <label class="block text-sm font-medium mb-1">Selesai (JJ:MM:DD)</label>
-                    <input type="text" name="end" required placeholder="00:00:30" value="00:00:15"
-                        class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm focus:outline-none focus:border-rose-500">
+                    <input type="text" name="end" required value="00:00:15" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
                 </div>
             </div>
 
-            <div>
-                <label class="block text-sm font-medium mb-1">Pilih Format</label>
-                <select name="format" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm focus:outline-none focus:border-rose-500">
-                    <option value="mp4">Video (MP4)</option>
-                    <option value="mp3">Audio Saja (MP3)</option>
-                </select>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Format</label>
+                    <select id="fmt" name="format" onchange="setOpt()" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm">
+                        <option value="mp4">Video (MP4)</option>
+                        <option value="mp3">Audio (MP3)</option>
+                    </select>
+                </div>
+                <div>
+                    <label id="qLabel" class="block text-sm font-medium mb-1">Resolusi</label>
+                    <select id="qSel" name="quality" class="w-full p-2.5 rounded bg-slate-700 border border-slate-600 text-sm"></select>
+                </div>
             </div>
 
-            <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 font-semibold py-3 rounded-lg transition text-sm">
-                Potong & Unduh
-            </button>
+            <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 font-semibold py-3 rounded-lg text-sm">Potong & Unduh</button>
         </form>
-        <p class="text-xs text-slate-400 text-center mt-4">Tunggu beberapa saat setelah menekan tombol hingga file terunduh otomatis.</p>
     </div>
+
+    <script>
+        const mp4 = [['1080','1080p'],['720','720p'],['480','480p'],['360','360p'],['240','240p'],['144','144p']];
+        const mp3 = [['320','320 Kbps'],['256','256 Kbps'],['192','192 Kbps'],['128','128 Kbps'],['64','64 Kbps']];
+        function setOpt() {
+            const f = document.getElementById('fmt').value;
+            const s = document.getElementById('qSel');
+            document.getElementById('qLabel').textContent = f === 'mp4' ? 'Resolusi' : 'Bitrate';
+            s.innerHTML = (f === 'mp4' ? mp4 : mp3).map(o => `<option value="${o[0]}" ${o[0]==='720'||o[0]==='192'?'selected':''}>${o[1]}</option>`).join('');
+        }
+        setOpt();
+    </script>
 </body>
 </html>
